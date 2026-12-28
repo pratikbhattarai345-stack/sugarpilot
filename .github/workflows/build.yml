@@ -1,21 +1,20 @@
-
-name: crystal_ai
-description: Crystal AI - Smart Match 3 Puzzle Analyzer
-publish_to: 'none'
-
-version: 1.0.0+1
-
-environment:
-  sdk: '>=3.3.0 <4.0.0'
-
-dependencies:
-  flutter:
-    sdk: flutter
-
-dev_dependencies:
-  flutter_test:
-    sdk: flutter
-  flutter_lints: ^4.0.0
-
-flutter:
-  uses-material-design: true
+name: apk
+on: [push, workflow_dispatch]
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - run: |
+          Z=$(git log --diff-filter=AM --name-only --pretty=format: -- '*.zip' | grep -m1 'zip')
+          echo "Using $Z"
+          unzip -o "$Z"
+          grep -q "Waiting for the board" app/src/main/java/ai/sugarpilot/Bot.java
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: 17}
+      - uses: gradle/actions/setup-gradle@v4
+        with: {gradle-version: '8.7'}
+      - run: gradle assembleDebug
+      - uses: actions/upload-artifact@v4
+        with: {name: SugarPilotAI, path: app/build/outputs/apk/debug/*.apk}
